@@ -80,7 +80,7 @@ Attachment upload re-evaluation is limited to the visible modal and only runs wh
 
 Saving settings schedules a new bounded scan in already-open Gmail tabs, so newly enabled Auto CC/BCC settings are applied without requiring a Gmail reload.
 
-Basic manual verification on real Gmail Web has been completed by the maintainer for the initial public release. Full real-browser performance verification remains recommended before organizational rollout and after changes affecting Gmail monitoring or compose detection.
+Chrome 151 + Gmail Web manual performance verification is required before organizational rollout.
 
 ## Reply Auto CC/BCC Behavior
 
@@ -104,19 +104,18 @@ The GitHub repository may include docs, tests, CI, and general packaging tools. 
 
 - Gmail DOM is not a stable public API.
 - Automated tests are candidate evidence only.
-- Basic manual verification on real Gmail Web has been completed for the initial public release, but the comprehensive checklist below is not represented as fully completed.
-- Full real-browser functional and performance verification remains required before organizational rollout and after material Gmail DOM changes.
-- Ctrl+Enter/Cmd+Enter send shortcuts are routed through the same self-check modal in v0.1. When the modal is active and the final send button is enabled, Ctrl+Enter/Cmd+Enter confirms the modal. Esc cancels and returns to editing. These flows should be manually verified in the target Chrome and Gmail Web environment.
-- Reply Auto CC/BCC attempts to open collapsed recipient/Cc/Bcc areas and should be manually verified in the target Chrome and Gmail Web environment.
+- Chrome 151.0.7922.72 + Gmail Web received a limited new-compose and pre-send interception check on 2026-07-30, and the maintainer confirmed the publication candidate's operation on 2026-07-31. Organizations should still complete the checklist below in their target environment before rollout.
+- Chrome 151 + Gmail Web manual performance verification is required before organizational rollout.
+- Ctrl+Enter/Cmd+Enter send shortcuts are routed through the same self-check modal in v0.1. When the modal is active and the final send button is enabled, Ctrl+Enter/Cmd+Enter confirms the modal. Esc cancels and returns to editing. These flows should be manually verified in Chrome 151 + Gmail Web.
+- Reply Auto CC/BCC attempts to open collapsed recipient/Cc/Bcc areas and must be manually verified in Chrome 151 + Gmail Web.
 - Schedule Send and other special Gmail sending flows are residual risks in v0.1 and require manual review before rollout.
+- Full Chrome 151 + real Gmail Web QA has not been performed in this AI environment; the limited new-compose check and automated tests do not replace it.
 
 ## Security Reporting
 
-Do not include suspected vulnerability details in public Issues. Use GitHub Private Vulnerability Reporting when the repository displays the **Report a vulnerability** option.
+Do not include suspected vulnerability details in public Issues. GitHub Private Vulnerability Reporting is not currently enabled. Until a private reporting option is available, open a public Issue containing only a request for a private reporting channel.
 
-If the private reporting option is unavailable, open a public issue containing only a request for a private reporting channel. Do not include vulnerability details, proof-of-concept code, screenshots, logs, real email data, credentials, or other confidential information.
-
-## Comprehensive Manual Verification Checklist
+## Chrome 151 Manual Verification Checklist
 
 1. New compose with subject shows subject.
 2. New compose without subject shows a warning.

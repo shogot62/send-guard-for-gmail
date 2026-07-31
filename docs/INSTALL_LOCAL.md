@@ -1,6 +1,6 @@
 # Send Guard for Gmail インストール・初期設定ガイド
 
-このドキュメントでは、Chrome拡張機能「Send Guard for Gmail」をGoogle Chromeにローカルインストールし、使えるようにするまでの手順を解説します。Send Guardは独立したプロジェクトであり、Googleとの提携、承認、後援関係はありません。Gmail™はGoogle LLCの商標です。
+このドキュメントでは、Chrome拡張機能「Send Guard for Gmail」をご利用のブラウザ（Google Chrome）にインストールし、使えるようにするまでの手順を解説します。Send Guardは独立したプロジェクトであり、Googleとの提携、承認、後援関係はありません。Gmail™はGoogle LLCの商標です。
 
 ---
 
@@ -34,7 +34,7 @@
 
 ## 3. Gmailでの動作確認
 
-設定が完了したら、実際にGmailで動くかテストします。
+設定が完了したら、実際にGmailで動くかテストしてみましょう。
 
 1. [Gmail (https://mail.google.com/)](https://mail.google.com/) を開き、再読み込み（F5 または Ctrl+R）します。
 2. **「作成」** ボタンを押して新規メール作成画面を開きます。
@@ -59,7 +59,7 @@ npm run release:reproducibility
 
 この処理は `extension/` を正典として、公開リポジトリ用の `public_repo/extension/` と読み込み用ステージング `extension_package/extension/` をホワイトリスト方式で再生成します。提出候補ZIPはNode.jsの決定的STORE方式で `release/artifacts/` に生成され、ZIPのルート直下に `manifest.json` があること、directory entryが0件であること、全entryが許可一覧と完全一致すること、checksumファイルのSHA-256が実ZIPと一致することを検査します。再現性コマンドは同一実行内で2つのZIPを独立生成し、バイト列とSHA-256を比較します。ZIPに `README`、`docs`、`tests`、`tools`、`package.json`、`node_modules` を手動で追加しないでください。
 
-設定画面はライト/ダークテーマ、360px相当までの狭いデスクトップウィンドウ、長いアドレス/キーワードの折り返し、キーボード操作、reduced-motion設定、`aria-live`による保存通知に対応しています。初回公開版では実Gmail Webで基本動作の手動確認を実施していますが、自動テストと基本確認だけでは、Gmail DOM変更、返信・転送、ポップアウト、複数作成画面、Auto CC/BCC、添付アップロード中、ショートカット、予約送信等の全経路を保証できません。変更時や組織導入前には、`docs/ENTERPRISE_REVIEW.md` の手動確認チェックリストを実施してください。
+設定画面はライト/ダークテーマ、360px相当までの狭いデスクトップウィンドウ、長いアドレス/キーワードの折り返し、キーボード操作、reduced-motion設定、`aria-live`による保存通知に対応しています。Chrome 151.0.7922.72 + Gmail Webでは、2026-07-30に新規作成の検出と送信前インターセプトを限定確認し、2026-07-31にメンテナーが公開候補の動作を確認済みです。返信・転送・ポップアウト・複数compose・Auto CC/BCC・ショートカット・添付・GmailのAI作成UI・言語切替・性能を含む継続的な実機確認は、自動テストでは代替できません。
 
 ---
 

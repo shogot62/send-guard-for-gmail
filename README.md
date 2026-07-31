@@ -2,11 +2,11 @@
 
 Send Guard for Gmail is an independent, privacy-first, local-only Chrome MV3 extension for Gmail Web. It helps users review the subject, recipient domains, attachments, configured Auto CC/BCC, and confirmation checks immediately before sending.
 
-The extension makes no external network requests. It does not use the Gmail API, Google APIs, OAuth, analytics, or telemetry, and it does not store email content.
+No external servers. No Gmail API. No OAuth. No email-content storage.
 
 Send Guard for Gmailは、Gmail Web版の送信前に件名・宛先ドメイン・添付ファイル・CC/BCC・確認チェックを確認する、ローカル処理のChrome拡張です。
 
-この拡張機能は外部通信を行いません。Gmail API、Google API、OAuth、アクセス解析、テレメトリを使用せず、メール本文等も保存しません。設定は`chrome.storage.local`にのみ保存します。
+外部通信なし、Gmail API/OAuthなし、メール本文等の保存なし、設定は`chrome.storage.local`にのみ保存します。
 
 ## Independence and Trademark Notice
 
@@ -56,11 +56,9 @@ npm run release:reproducibility
 
 Release scripts regenerate `public_repo/extension/` and `extension_package/extension/` from `extension/`. The CWS ZIP is deterministic, has no directory entries, includes only the approved extension-file whitelist, and has a companion SHA-256 file.
 
-## Manual QA and Gmail Compatibility
+## Chrome 151 + Gmail Web QA
 
-Basic manual verification on real Gmail Web has been completed by the maintainer for the initial public release.
-
-Automated tests and basic manual verification do not replace the full real-browser checklist. Gmail DOM is not a stable public API, so reply/forward flows, pop-out compose windows, Auto CC/BCC behavior, keyboard shortcuts, Schedule Send, attachment upload states, multiple compose windows, language switching, performance, and future Gmail changes require continued verification.
+Automated tests are candidate evidence only. A limited new-compose check passed on Chrome 151.0.7922.72 with the current Gmail Web UI on 2026-07-30, including compose detection and pre-send interception with no recipient configured. The maintainer confirmed the publication candidate's operation on 2026-07-31. Reply/forward flows, pop-out and multiple compose windows, Auto CC/BCC behavior, keyboard shortcuts, Schedule Send, attachments, Gmail's eligible-account AI drafting UI, language switching, and performance remain part of the ongoing real-browser verification matrix.
 
 ## Documentation
 

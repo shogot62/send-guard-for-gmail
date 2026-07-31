@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0 Chrome 151 / Gmail July 2026 compatibility refresh
+
+- Audits Chrome 151, Chrome Extensions, Manifest V2 retirement, Chrome Web Store policy, and Gmail's July 2026 Help me write refinement update against the current MV3 implementation.
+- Records a limited Chrome 151.0.7922.72 + Gmail Web new-compose check: the current subject/body/send DOM remains compatible and the pre-send guard opens without sending when no recipient is configured.
+- Adds a regression case proving that an adjacent generic AI prompt textbox does not override the explicit Gmail compose body.
+- Refreshes the manual QA baseline to Chrome 151 while retaining reply/forward, pop-out, multiple compose, Auto CC/BCC, keyboard, attachment, eligible-account AI UI, language, and performance checks as residual work.
+
 ## 0.1.0 public metadata update
 
 - Renames public product references to Send Guard for Gmail and the repository metadata to `send-guard-for-gmail`.

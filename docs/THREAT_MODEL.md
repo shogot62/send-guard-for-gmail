@@ -55,11 +55,11 @@ Gmail™ is a trademark of Google LLC. Send Guard is an independent project and 
 ## Residual Risks
 
 - Gmail DOM may change without notice.
-- Chrome 150 + Gmail Web manual verification is still required.
-- Chrome 150 + Gmail Web performance behavior must be verified manually on representative mailboxes.
-- Chrome 150 + Gmail Web language switching behavior must be verified manually.
-- Reply Auto CC/BCC expansion depends on Gmail reply-recipient DOM variants and must be verified manually in Chrome 150 + Gmail Web.
+- Chrome 151.0.7922.72 + Gmail Web received a limited new-compose and pre-send interception check on 2026-07-30; the full manual matrix is still required.
+- Chrome 151 + Gmail Web performance behavior must be verified manually on representative mailboxes.
+- Chrome 151 + Gmail Web language switching behavior must be verified manually.
+- Reply Auto CC/BCC expansion depends on Gmail reply-recipient DOM variants and must be verified manually in Chrome 151 + Gmail Web.
 - Some attachment chip variants may require future selector updates.
-- Ctrl+Enter/Cmd+Enter depends on Gmail Web keyboard event behavior and must be verified manually in Chrome 150 + Gmail Web.
+- Ctrl+Enter/Cmd+Enter depends on Gmail Web keyboard event behavior and must be verified manually in Chrome 151 + Gmail Web.
 - Schedule Send and other special Gmail sending flows may use different DOM or event paths and remain residual risks in v0.1.
 - Browser, operating system, device compromise, and other extensions are outside the guarantees of this extension.
