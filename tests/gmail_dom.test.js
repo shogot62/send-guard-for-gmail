@@ -492,6 +492,20 @@ async function runTests() {
     assert.strictEqual(currentBody.trim(), 'Current text');
   });
 
+  run('readCurrentComposeBody prefers the explicit Gmail body over an adjacent AI prompt textbox', () => {
+    const doc = setupMockDocument(`
+      <div role="dialog">
+        <input name="subjectbox" value="Sub">
+        <div contenteditable="true" role="textbox" aria-label="Help me write prompt">AI prompt 添付</div>
+        <div aria-label="メッセージ本文" contenteditable="true" role="textbox" g_editable="true">Current message</div>
+        <div role="button" data-tooltip="送信"></div>
+      </div>
+    `);
+    const roots = domLayer.findComposeRoots(doc);
+    assert.strictEqual(roots.length, 1);
+    assert.strictEqual(domLayer.readCurrentComposeBody(roots[0], doc).trim(), 'Current message');
+  });
+
   // === Attachment tests ===
 
   run('readAttachments extracts name from Remove attachment: filename', () => {
