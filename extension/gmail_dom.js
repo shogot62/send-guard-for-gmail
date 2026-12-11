@@ -787,12 +787,6 @@
     return ['To', '宛先'];
   }
 
-  function recipientTogglePattern(field) {
-    if (field === 'cc') return /^(cc|cc:)$/i;
-    if (field === 'bcc') return /^(bcc|bcc:)$/i;
-    return /^(to|to:)$/i;
-  }
-
   function findRecipientInput(root, doc, field) {
     const labels = recipientFieldLabels(field);
     const labelSelectors = labels.flatMap((label) => [
@@ -836,17 +830,18 @@
     ].join(' ').replace(/\s+/g, ' ').trim();
   }
 
-  function directTextForClickableCandidate(el) {
+  function recipientControlLabels(el) {
     const directText = Array.from(el.childNodes || [])
       .filter((node) => node.nodeType === 3)
       .map((node) => node.textContent || '')
       .join(' ');
-    return [
-      directText,
-      el.getAttribute('aria-label') || '',
-      el.getAttribute('data-tooltip') || '',
-      el.getAttribute('title') || ''
-    ].join(' ').replace(/\s+/g, ' ').trim();
+    return [directText, el.getAttribute('aria-label'), el.getAttribute('data-tooltip'), el.getAttribute('title')]
+      .filter(Boolean)
+      .map((label) => label.replace(/\s+/g, ' ').trim());
+  }
+
+  function directTextForClickableCandidate(el) {
+    return recipientControlLabels(el).join(' ');
   }
 
   function isInsideEditableBody(el) {
@@ -856,9 +851,8 @@
   function isUnsafeAutoBccClickTarget(el) {
     if (!el || !el.getAttribute) return true;
     if (isInsideEditableBody(el)) return true;
-    const tagName = String(el.tagName || '').toLowerCase();
     const text = textForClickableCandidate(el);
-    if (tagName === 'a' && el.getAttribute('href')) return true;
+    if (el.closest('a[href], [role="menuitem"], [disabled], [aria-disabled="true"]')) return true;
     if (/送信|\bsend\b/i.test(text)) return true;
     if (/添付|attach|attachment|google\s*drive|drive/i.test(text)) return true;
     return false;
@@ -896,30 +890,25 @@
     return true;
   }
 
+  function recipientToggleLabelPattern(field) {
+    return field === 'bcc'
+      ? /^(?:bcc:?|add bcc(?: recipients?)?|bcc の宛先を追加|秘密のコピー)$/i
+      : /^(?:cc:?|add cc(?: recipients?)?|cc の宛先を追加)$/i;
+  }
+
+  const RECIPIENT_TOGGLE_CONTROLS = 'button, [role="button"], [role="link"], [tabindex], .gO, .aQY, .aB, .gQ';
+
+  function matchesRecipientToggle(el, pattern) {
+    return isRecipientToggleCandidate(el) && !isUnsafeAutoBccClickTarget(el) &&
+      recipientControlLabels(el).some((label) => pattern.test(label));
+  }
+
   function findRecipientToggle(root, doc, field) {
-    const labels = recipientFieldLabels(field);
-    const togglePattern = recipientTogglePattern(field);
-    const candidates = Array.from(root.querySelectorAll('button, [role="button"], span, div, a'));
-    let best = null;
-    let bestScore = -Infinity;
-    for (const el of candidates) {
-      if (!isRecipientToggleCandidate(el)) continue;
-      if (!isVisible(el) || isUnsafeAutoBccClickTarget(el)) continue;
-      const text = directTextForClickableCandidate(el);
-      const allText = textForClickableCandidate(el);
-      if (togglePattern.test(text) || labels.some((label) => text.includes(label))) {
-        let score = 0;
-        if (togglePattern.test(text)) score += 6;
-        if (/宛先を追加|add\s+(cc|bcc)|add\s+recipients?/i.test(allText)) score += 4;
-        if (/連絡先を選択|contacts?/i.test(allText)) score -= 3;
-        if (el.getAttribute('role') === 'link' || el.getAttribute('role') === 'button') score += 1;
-        if (score > bestScore) {
-          bestScore = score;
-          best = el;
-        }
-      }
-    }
-    return best;
+    const pattern = recipientToggleLabelPattern(field);
+    const candidates = Array.from(root.querySelectorAll(RECIPIENT_TOGGLE_CONTROLS))
+      .filter((el) => isVisible(el) && matchesRecipientToggle(el, pattern));
+    // Two independent controls can mean the root covers more than one draft.
+    return candidates.length === 1 ? candidates[0] : null;
   }
 
   function findCcToggle(root, doc) {
@@ -931,46 +920,27 @@
   }
 
   function findRecipientEditorExpander(root, doc) {
-    const selectors = [
-      '.reply-recipient-summary',
-      '.aoD.hl',
-      '.aoD',
-      '[aria-label*="宛先"]',
-      '[aria-label*="受信者"]',
-      '[aria-label*="To"]',
-      '[aria-label*="recipients" i]',
-      '[aria-label*="recipient" i]',
-      '[data-tooltip*="宛先"]',
-      '[data-tooltip*="受信者"]',
-      '[data-tooltip*="To"]',
-      '[data-tooltip*="recipients" i]',
-      '[data-tooltip*="recipient" i]',
-      'button',
-      '[role="button"]',
-      'span',
-      'div'
-    ];
-    const seen = new Set();
-    const candidates = [];
-    for (const selector of selectors) {
-      for (const el of root.querySelectorAll(selector)) {
-        if (seen.has(el)) continue;
-        seen.add(el);
-        candidates.push(el);
-      }
-    }
+    // A generic label that merely contains "to" or "recipient" is not
+    // evidence that a clickable element belongs to the recipient editor.
+    const candidates = Array.from(root.querySelectorAll('.reply-recipient-summary, .aoD'))
+      .filter((el) => isVisible(el) && !isUnsafeAutoBccClickTarget(el))
+      .filter((el) => el.matches('.reply-recipient-summary') ||
+        Boolean(el.querySelector('[email], [data-hovercard-id]')) ||
+        recipientControlLabels(el).some((label) => /^(?:to:?|recipients?|宛先|受信者)$/i.test(label)));
+    if (candidates.length !== 0) return candidates.length === 1 ? candidates[0] : null;
 
-    for (const el of candidates) {
-      if (!isVisible(el) || isUnsafeAutoBccClickTarget(el)) continue;
-      const text = directTextForClickableCandidate(el);
-      if (/\bto:?\b/i.test(text) || /宛先|受信者|recipients?|recipient/i.test(text)) {
-        return el;
-      }
-      if (el.matches && el.matches('.aoD') && el.querySelector('[email], [data-hovercard-id]')) {
-        return el;
-      }
-    }
-    return null;
+    // Legacy compact reply UI: require a concealed CC/BCC control in the
+    // same compose as a standalone To: address summary.
+    const hasCollapsedEditor = Array.from(root.querySelectorAll(RECIPIENT_TOGGLE_CONTROLS))
+      .some((el) => !isVisible(el) && ['cc', 'bcc'].some((field) =>
+        matchesRecipientToggle(el, recipientToggleLabelPattern(field))));
+    if (!hasCollapsedEditor) return null;
+
+    const legacy = Array.from(root.querySelectorAll('div, span'))
+      .filter((el) => isVisible(el) && !isUnsafeAutoBccClickTarget(el))
+      .filter((el) => Array.from(el.childNodes).some((node) => node.nodeType === 3 &&
+        /^(?:to|宛先)\s*[:：]\s*[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(node.textContent.trim())));
+    return legacy.length === 1 ? legacy[0] : null;
   }
 
   function expandRecipientEditor(root, doc) {

@@ -1938,6 +1938,25 @@ async function runTests() {
     );
   });
 
+  run('reply Auto BCC leaves unrelated compose controls untouched when recipient editor is unknown', () => {
+    const win = setupWindowWithScripts(`
+      <div role="dialog">
+        <button id="other" aria-label="Back to conversation">Back</button>
+        <button id="otherBcc" aria-label="About Bcc settings">Help</button>
+        <div contenteditable="true" role="textbox">Reply body</div>
+        <div role="button" data-tooltip="Send"></div>
+      </div>
+    `, { autoBccEnabled: true, autoBccAddress: 'archive@example.com' });
+    const timers = installQueuedTimers(win);
+    let unrelatedClicks = 0;
+    for (const id of ['other', 'otherBcc']) {
+      win.document.getElementById(id).addEventListener('click', () => unrelatedClicks++);
+    }
+    win.GmailSendGuardTestHooks.scanComposesForTest();
+    timers.flush();
+    assert.strictEqual(unrelatedClicks, 0);
+  });
+
   run('reply autoBcc expands collapsed recipients and injects without manual recipient click', () => {
     const win = setupWindowWithScripts(`
       <div role="dialog" id="replyCompose">
